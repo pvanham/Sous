@@ -15,7 +15,7 @@ import { StaffAvailabilityService } from "@/server/services/staff-availability.s
 import { ExchangeShiftService } from "@/server/services/exchange-shift.service";
 import { SkillChangeRequestService } from "@/server/services/skill-change-request.service";
 import { getLocationContext } from "@/lib/auth/get-location-context";
-import { denyUnlessRole } from "@/lib/auth/guards";
+import { denyUnlessRole, FLOOR_ROLES } from "@/lib/auth/guards";
 import { revokePendingStaffInvitations } from "@/lib/clerk/revoke-staff-invitation";
 import { inviteStaffToApp } from "@/server/actions/invitation.actions";
 import type { ActionResponse } from "@/lib/safe-action";
@@ -172,7 +172,7 @@ export async function importStaffFromCSV(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Fetch KitchenConfig to validate roles/stations
@@ -280,7 +280,7 @@ export async function createStaff(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate roles/stations against KitchenConfig
@@ -381,7 +381,7 @@ export async function updateStaff(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate roles/stations if provided
@@ -597,7 +597,7 @@ export async function setStaffActive(
 
     // 2. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 3. Service call
@@ -638,7 +638,7 @@ export async function deleteStaff(
 
     // 2. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 3. Revoke a pending Clerk invitation before any local deletes.

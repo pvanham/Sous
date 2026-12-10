@@ -16,7 +16,7 @@ import { StaffService } from "@/server/services/staff.service";
 import { KitchenConfigService } from "@/server/services/kitchen-config.service";
 import { NotificationEvents } from "@/server/services/notification-events";
 import { getLocationContext } from "@/lib/auth/get-location-context";
-import { denyUnlessRole } from "@/lib/auth/guards";
+import { denyUnlessRole, FLOOR_ROLES } from "@/lib/auth/guards";
 import type { ActionResponse } from "@/lib/safe-action";
 import type { ShiftDTO } from "@/types/shift";
 
@@ -86,7 +86,7 @@ export async function createShift(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate station against KitchenConfig
@@ -167,7 +167,7 @@ export async function updateShift(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate station if provided
@@ -247,7 +247,7 @@ export async function deleteShift(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Look up the shift before deleting so we can notify the affected

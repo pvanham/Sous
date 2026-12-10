@@ -11,7 +11,7 @@ import {
 import { LaborRequirementService } from "@/server/services/labor-requirement.service";
 import { KitchenConfigService } from "@/server/services/kitchen-config.service";
 import { getLocationContext } from "@/lib/auth/get-location-context";
-import { denyUnlessRole } from "@/lib/auth/guards";
+import { denyUnlessRole, FLOOR_ROLES } from "@/lib/auth/guards";
 import type { ActionResponse } from "@/lib/safe-action";
 import type { LaborRequirementDTO } from "@/types/labor-requirement";
 
@@ -156,7 +156,7 @@ export async function createLaborRequirement(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate station against KitchenConfig
@@ -233,7 +233,7 @@ export async function updateLaborRequirement(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate station if provided
@@ -319,7 +319,7 @@ export async function upsertLaborRequirement(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate station against KitchenConfig
@@ -378,7 +378,7 @@ export async function deleteLaborRequirement(
 
     // 2. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 3. Service call
@@ -436,7 +436,7 @@ export async function bulkCreateLaborRequirements(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Validate all stations against KitchenConfig
@@ -512,7 +512,7 @@ export async function bulkDeleteLaborRequirements(
 
     // 3. Get location context (handles DB connection)
     const ctx = await getLocationContext(userId);
-    const denied = denyUnlessRole(ctx);
+    const denied = denyUnlessRole(ctx, FLOOR_ROLES);
     if (denied) return denied;
 
     // 4. Service call
