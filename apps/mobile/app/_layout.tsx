@@ -185,8 +185,11 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     myStaffQuery.isError && myStaffQuery.data === undefined;
   // Staff and shift lead accounts are only usable once the webhook has
   // linked their Staff row; until then the tabs would render empty.
-  const staffUnlinked =
-    isStaffAccount && myStaffQuery.isSuccess && myStaffQuery.data === null;
+  // `data === null` is the 404 result. A failed refetch keeps that
+  // cached null and clears `isSuccess`, so the hold must not depend
+  // on `isSuccess`. Owners and managers are excluded by
+  // `isStaffAccount` and still fall through when their staff row is null.
+  const staffUnlinked = isStaffAccount && myStaffQuery.data === null;
   const needsOnboarding =
     myStaffQuery.data != null && myStaffQuery.data.onboardingCompletedAt === null;
 
