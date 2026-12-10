@@ -1,36 +1,21 @@
-import { useMemo, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { useMemo } from "react";
+import { FlatList, View } from "react-native";
 import { useAuth } from "@clerk/clerk-expo";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { ScreenWrapper } from "@/components/ui/screen-wrapper";
 import { StyledText } from "@/components/ui/text";
-import {
-  fetchAnnouncements,
-  type AnnouncementListLifecycle,
-  type AnnouncementListItem,
-} from "../api";
+import { fetchAnnouncements } from "../api";
 import { AnnouncementCard } from "../components/announcement-card";
 import { AnnouncementEmptyState } from "../components/announcement-empty-state";
 
-type SegmentOption = {
-  value: AnnouncementListLifecycle;
-  label: string;
-};
-
-const SEGMENTS: SegmentOption[] = [
-  { value: "active", label: "Active" },
-  { value: "expired", label: "Expired" },
-];
-
 export function AnnouncementsListScreen() {
-  const [lifecycle, setLifecycle] = useState<AnnouncementListLifecycle>("active");
   const { userId } = useAuth();
   const router = useRouter();
 
   const announcementsQuery = useQuery({
-    queryKey: ["announcements", userId, "list", lifecycle],
-    queryFn: () => fetchAnnouncements({ lifecycle }),
+    queryKey: ["announcements", userId, "list", "active"],
+    queryFn: () => fetchAnnouncements({ lifecycle: "active" }),
     enabled: Boolean(userId),
   });
 
@@ -50,26 +35,6 @@ export function AnnouncementsListScreen() {
         <StyledText variant="caption">
           {unreadCount} unread
         </StyledText>
-      </View>
-
-      <View className="flex-row bg-muted rounded-md p-1 mb-4">
-        {SEGMENTS.map((segment) => {
-          const active = lifecycle === segment.value;
-          return (
-            <Pressable
-              key={segment.value}
-              onPress={() => setLifecycle(segment.value)}
-              className={`flex-1 rounded-sm py-2 items-center ${active ? "bg-background" : ""}`}
-            >
-              <StyledText
-                variant="label"
-                className={active ? "text-foreground" : "text-muted-foreground"}
-              >
-                {segment.label}
-              </StyledText>
-            </Pressable>
-          );
-        })}
       </View>
 
       <FlatList
@@ -94,11 +59,7 @@ export function AnnouncementsListScreen() {
           <AnnouncementEmptyState
             loading={announcementsQuery.isLoading}
             error={announcementsQuery.isError}
-            emptyCopy={
-              lifecycle === "expired"
-                ? "No expired announcements."
-                : "No active announcements right now."
-            }
+            emptyCopy="No active announcements right now."
           />
         }
       />
