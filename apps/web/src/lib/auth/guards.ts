@@ -6,11 +6,16 @@ import { OrganizationService } from "@/server/services/organization.service";
 export type SubscriptionStatus = "active" | "expired" | "free";
 
 /**
- * Roles that may change the roster, time-off decisions, kitchen config,
- * shifts, schedules, and labor requirements. Shift leads are limited to
- * floor approvals (exchanges, skill changes), which gate themselves.
+ * Owner and manager. Kitchen, AI, and schedule-generation settings,
+ * plus accepting a generated schedule, stay on this set.
  */
 export const MANAGE_ROLES: readonly MemberRole[] = ["owner", "manager"];
+
+/**
+ * Roster, time off, shifts, schedules, labor, and availability.
+ * Shift leads keep these; staff do not.
+ */
+export const FLOOR_ROLES: readonly MemberRole[] = ["owner", "manager", "shift_lead"];
 
 /**
  * Action-layer counterpart to `ensureRole`. Server Actions are callable
