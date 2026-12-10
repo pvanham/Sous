@@ -50,9 +50,10 @@ the restaurant's local wall-clock time.
 ### OrganizationMember (`OrganizationMember.ts`)
 
 One row per (Clerk user, organization, optional location) relationship.
-A row with `locationId: null` is **org-wide** — the user can switch
-between locations via Clerk `publicMetadata.activeLocationId`, which
-`getLocationContext` consults at request time.
+A row with `locationId: null` is **org-wide** — the owner can switch
+between locations via Clerk `publicMetadata.activeLocationId`.
+`getLocationContext` uses that value only when the location belongs to
+the membership's org, and otherwise falls back to the default location.
 
 ```ts
 {

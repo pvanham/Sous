@@ -20,7 +20,14 @@ on webhook-side auto-provisioning.
 3. Middleware in `apps/web/src/proxy.ts` enforces:
    - `/dashboard*` requires either `publicMetadata.onboardingComplete === true`
      or an invited role (`manager`, `shift_lead`, `staff`).
+   - When that metadata is missing, `organization_members` is the source of
+     truth. A staff, manager, or shift_lead row is not a new owner. The
+     dashboard layout sends staff to `/staff-blocked`; managers and shift
+     leads stay on `/dashboard`. The row is copied onto Clerk metadata
+     (`writeMembershipMetadata`) so the next request can use the session JWT.
    - `/onboarding` redirects to `/dashboard` for already-onboarded users.
+     The page checks the membership row before the wizard mounts: staff go
+     to `/staff-blocked`, and other invited roles go to `/dashboard`.
 
 ## Data provisioning sequence
 
@@ -28,9 +35,13 @@ All write operations run through server actions in
 `apps/web/src/server/actions/onboarding.actions.ts`:
 
 1. `provisionOrganizationAndLocation`
-   - Creates `Organization` (owner + name + optional businessType).
-   - Creates first `Location`.
-   - Creates owner `OrganizationMember` with `locationId: null`.
+   - Rejects a caller who already has a non-owner membership, or whose
+     Clerk metadata role is `manager`, `shift_lead`, or `staff`.
+   - Reuses an organization left by a partial earlier run instead of
+     creating a second one.
+   - Otherwise creates `Organization` (owner + name + optional businessType),
+     the first `Location`, and an owner `OrganizationMember` with
+     `locationId: null`.
 2. `saveOnboardingLocationIdentity`
    - Updates the first location name/timezone.
 3. `saveOnboardingKitchenConfig`
@@ -39,6 +50,8 @@ All write operations run through server actions in
 4. `saveOnboardingShiftSlots`
    - Seeds location-scoped `LaborRequirement` shift slots.
 5. `completeOnboarding`
+   - Runs only after the owner membership, organization, default location,
+     and kitchen config exist.
    - Sets Clerk `publicMetadata.onboardingComplete=true`.
 
 ## UI composition
@@ -62,6 +75,11 @@ Business-type defaults come from
 
 - `getLocationContext` throws `NoMembershipError` when no membership exists.
 - Dashboard layout catches this and redirects to `/onboarding`.
+- For an org-wide membership, `getLocationContext` uses
+  `publicMetadata.activeLocationId` only when that location belongs to the
+  membership's org. Any other value falls back to the default location.
+- `switchActiveLocation` is owner-only. An unknown or cross-tenant id is
+  rejected and does not change metadata.
 - Actions return `ActionResponse<T>` and never throw to callers.
 
 ## Webhook responsibility after onboarding migration

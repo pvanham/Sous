@@ -205,9 +205,10 @@ Behavior:
 2. If the membership is **location-specific**, return that `locationId`.
 3. If the membership is **org-wide** (`locationId === null`):
    - Read `user.publicMetadata.activeLocationId` from Clerk — this is
-     set by the `LocationSwitcher` UI when an owner/manager changes
-     location.
-   - If not set, fall back to the org's default location.
+     set by the `LocationSwitcher`, which only owners can change.
+   - Use it only when it is a location in this org. An unknown or
+     cross-tenant id falls back to the org's default location.
+   - If it is not set, fall back to the org's default location.
    - If the organization has no locations at all, throw (unrecoverable —
      contact support).
 4. Return `{ orgId, locationId, role }`.
