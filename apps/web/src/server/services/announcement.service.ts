@@ -137,13 +137,18 @@ export const AnnouncementService = {
 
   /**
    * Get a single announcement for the staff-facing API. Drafts and posts
-   * whose `publishDate` is still in the future are never returned. Expired
-   * posts are, so the mobile archive can open them.
+   * whose `publishDate` is still in the future are never returned.
+   *
+   * Owners and managers (`audienceAnyOf === null`) can still open expired
+   * published posts. A resolved audience also requires the unexpired
+   * predicate from `list()` with `includeExpired: false`: `expirationDate`
+   * null or `expirationDate > now`.
    *
    * @param audienceAnyOf - Audience entries the reader belongs to, or
    *        `null` to skip the audience check (owners and managers).
    * @returns `AnnouncementDTO` or `null` when the row is missing, not yet
-   *          published, or outside the reader's audience.
+   *          published, outside the reader's audience, or expired for an
+   *          audience-scoped reader.
    */
   async getPublishedForReader(
     orgId: string,
@@ -153,14 +158,16 @@ export const AnnouncementService = {
   ): Promise<AnnouncementDTO | null> {
     if (audienceAnyOf !== null && audienceAnyOf.length === 0) return null;
 
+    const now = new Date();
     const query: Record<string, unknown> = {
       _id: announcementId,
       orgId: new Types.ObjectId(orgId),
       locationId: new Types.ObjectId(locationId),
-      publishDate: { $ne: null, $lte: new Date() },
+      publishDate: { $ne: null, $lte: now },
     };
     if (audienceAnyOf !== null) {
       query.targetAudience = { $in: [...audienceAnyOf] };
+      query.$or = [{ expirationDate: null }, { expirationDate: { $gt: now } }];
     }
 
     const doc = await Announcement.findOne(query).lean();

@@ -44,6 +44,9 @@ import type { AnnouncementListItemDTO } from "@sous/types";
 //     never crafts invalid limits and we'd rather degrade gracefully
 //     than break the home feed.
 //   - `lifecycle` (optional): `active` (default) or `expired`.
+//     A resolved audience (staff and shift leads) always gets the active
+//     window; `lifecycle=expired` is ignored for them. Owners and managers
+//     (`audience === null`) still receive the expired archive.
 //
 // Response
 //   - 200 → `AnnouncementListItemDTO[]`
@@ -133,15 +136,20 @@ async function listByLifecycle(
   limit: number,
   audience: readonly string[] | null
 ) {
+  // Staff and shift leads have a concrete audience. Ignore `lifecycle=expired`
+  // for them and keep the unexpired window (`includeExpired: false`).
+  const includeExpired = audience === null && lifecycle === "expired";
   const rows = await AnnouncementService.list(orgId, locationId, {
     limit,
-    includeExpired: lifecycle === "expired",
+    includeExpired,
     audienceAnyOf: audience,
   });
 
-  if (lifecycle === "expired") {
+  if (includeExpired) {
     const now = Date.now();
-    return rows.filter((row) => row.expirationDate !== null && row.expirationDate.getTime() <= now);
+    return rows.filter(
+      (row) => row.expirationDate !== null && row.expirationDate.getTime() <= now
+    );
   }
 
   return rows;
